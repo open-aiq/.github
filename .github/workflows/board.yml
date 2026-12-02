@@ -1,0 +1,14 @@
+# Puts new issues in this repo on the roadmap board. The other repos carry an
+# identical copy that calls open-aiq/.github's workflow.
+name: Board
+
+on:
+  issues:
+    types: [opened, reopened, transferred]
+
+permissions: {}
+
+jobs:
+  board:
+    uses: ./.github/workflows/add-to-board.yml
+    secrets: inherit

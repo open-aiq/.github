@@ -1,0 +1,26 @@
+# Board field changes don't trigger Actions, so this keeps the phase:N labels
+# (read by the docs status page) in step with the board's Phase field on a
+# schedule. Run it by hand after a big reshuffle.
+name: Board sync
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: board
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: make board:sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make board:sync
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}

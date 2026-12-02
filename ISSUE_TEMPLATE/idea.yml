@@ -1,0 +1,20 @@
+name: An idea
+description: Something Open AIQ could do, or do better.
+labels: [enhancement, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        I'd love to hear it. Every idea lands on the roadmap board, and I
+        read each one.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What's the idea?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help?
+      description: What you're trying to do, and what gets in the way today.

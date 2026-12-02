@@ -1,0 +1,41 @@
+# Puts every new or reopened issue on the roadmap board, so nothing is left
+# off it. The board's "Item added to project" workflow sets Status to Triage;
+# `make board:add` overrides that straight away for planned work. Someone
+# from outside the org gets a short thank-you once.
+#
+# Each repo calls this from .github/workflows/board.yml with
+# `secrets: inherit`. BOARD_TOKEN is an org secret: a fine-grained token with
+# Projects read/write on the org and Issues read/write on the repos.
+name: Add to board
+
+on:
+  workflow_call:
+    secrets:
+      BOARD_TOKEN:
+        required: true
+
+permissions: {}
+
+jobs:
+  add:
+    name: Add to board
+    runs-on: ubuntu-latest
+    # The daily audit report isn't work, so it stays off the board.
+    if: ${{ !contains(github.event.issue.labels.*.name, 'board-health') }}
+    env:
+      GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+      ISSUE_URL: ${{ github.event.issue.html_url }}
+    steps:
+      - name: Add the issue to the board
+        run: gh project item-add 1 --owner open-aiq --url "$ISSUE_URL"
+      - name: Thank someone from outside
+        if: >-
+          github.event.action == 'opened' &&
+          contains(fromJSON('["NONE","FIRST_TIMER","FIRST_TIME_CONTRIBUTOR","CONTRIBUTOR"]'),
+          github.event.issue.author_association)
+        env:
+          MESSAGE: >-
+            Thanks for writing this up. It's on the
+            [roadmap board](https://github.com/orgs/open-aiq/projects/1) now,
+            and I'll take a look within the week.
+        run: gh issue comment "$ISSUE_URL" --body "$MESSAGE"

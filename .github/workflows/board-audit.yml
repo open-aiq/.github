@@ -1,0 +1,28 @@
+# Daily check that every open issue is on the board with a status, phase and
+# area. The result goes to the pinned "Board health" issue in this repo. It
+# runs before the docs site's 03:17 UTC rebuild, so the status page reads
+# fresh labels.
+name: Board audit
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: board
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: make board:audit
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: make board:sync
+      - run: make board:audit REPORT=1

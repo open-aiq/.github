@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Rather talk by email?
+    url: https://docs.air-iq.net/contributing/how-work-is-tracked/#get-in-touch
+    about: Write to me directly. I'll put anything that needs work on the board.
+  - name: See what's planned
+    url: https://github.com/orgs/open-aiq/projects/1
+    about: The roadmap board, with everything I'm working on and what's next.

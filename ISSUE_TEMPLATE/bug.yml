@@ -1,0 +1,48 @@
+name: Something's not working
+description: A monitor, the app, the dashboard or the docs doing something it shouldn't.
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. A few details help me find
+        the cause quickly, but share whatever you have.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - The monitor (device or its screen)
+        - Mobile app
+        - Web dashboard
+        - Docs
+        - Hardware or PCB
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I see it too?
+      description: Steps to make it happen again, if you know them.
+      placeholder: |
+        1. Open the app
+        2. Tap ...
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Firmware, app or dashboard version, if you know it.
+      placeholder: firmware 0.4.7, app 1.2.0
+  - type: textarea
+    id: extras
+    attributes:
+      label: Screenshots or logs
+      description: Drag images in here, or paste log lines.
