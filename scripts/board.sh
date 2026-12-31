@@ -84,6 +84,13 @@ ref_number() {
 BOARD_JSON=""
 PROJECT_ID=""
 
+# A token without Projects access gets an empty board back, not an error, so
+# check there is one. Otherwise sync would pass without doing anything.
+need_board() {
+	jq -e "$1" >/dev/null 2>&1 <<<"$2" ||
+		die "can't read the board: GH_TOKEN (BOARD_TOKEN in Actions) needs Projects read and write on $ORG"
+}
+
 load_board() {
 	BOARD_JSON="$(gql 'query($org: String!, $num: Int!) {
 		organization(login: $org) { projectV2(number: $num) {
@@ -92,6 +99,7 @@ load_board() {
 				id name options { id name } } } }
 		} } }' -f org="$ORG" -F num="$PROJECT_NUMBER" \
 		--jq '.data.organization.projectV2')"
+	need_board '.id' "$BOARD_JSON"
 	PROJECT_ID="$(jq -r '.id' <<<"$BOARD_JSON")"
 }
 
@@ -195,6 +203,7 @@ board_items() {
 							repository { name owner { login } }
 							labels(first: 50) { nodes { name } } } }
 					} } } } }' "${args[@]}")"
+		need_board '.data.organization.projectV2' "$page"
 		jq -c '.data.organization.projectV2.items.nodes[]
 			| select(.content.number != null)
 			| {item: .id, status: (.status.name // ""),
@@ -318,7 +327,8 @@ cmd_set() {
 }
 
 cmd_sync() {
-	local row srepo number wanted current changed=0 line
+	local items row srepo number wanted current changed=0 line
+	items="$(board_items)"
 	while IFS= read -r row; do
 		[ "$(jq -r '.owner' <<<"$row")" = "$ORG" ] || continue
 		srepo="$(jq -r '.repo' <<<"$row")"
@@ -331,7 +341,7 @@ cmd_sync() {
 			echo "$line"
 			changed=$((changed + 1))
 		fi
-	done < <(board_items)
+	done <<<"$items"
 	echo "Phase labels in step with the board ($changed issue(s) changed)."
 }
 
@@ -340,7 +350,7 @@ audit_report() {
 	local items on_board srepo orphans missing drift closed stale total
 	items="$(board_items | jq -c --arg org "$ORG" --arg repos " $REPOS " '
 		.repo as $r
-		| select(.owner == $org and ($repos | contains(" " + $r + " ")))')"
+		| select(.owner == $org and ($repos | contains(" " + $r + " ")))')" || return 1
 	on_board="$(jq -r '"\(.repo)#\(.number)"' <<<"$items")"
 
 	orphans=""
