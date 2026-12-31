@@ -4,7 +4,7 @@ export repo title body body_file phase area parent status ref REPORT
 
 BOARD := scripts/board.sh
 
-.PHONY: help board\:add board\:set board\:sync board\:audit labels\:sync lint\:check
+.PHONY: help board\:add board\:set board\:sync board\:audit labels\:sync lint\:check workflows\:check
 
 ## help: Show available commands
 help:
@@ -36,3 +36,8 @@ labels\:sync:
 lint\:check:
 	@bash -n $(BOARD) scripts/board.config.sh
 	@if command -v shellcheck >/dev/null; then shellcheck --external-sources $(BOARD); else echo "shellcheck not installed, skipped"; fi
+
+## workflows:check: Check that workflows build their JSON with jq, and test that check
+workflows\:check:
+	@bash scripts/test-check-workflow-json.sh
+	@bash scripts/check-workflow-json.sh

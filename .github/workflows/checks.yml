@@ -1,0 +1,19 @@
+# Checks every PR: workflows must build the JSON they send with jq. The check
+# (scripts/check-workflow-json.sh) is shared with the other repositories, and
+# its test runs here.
+name: Checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  workflows:
+    name: make workflows:check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make workflows:check
